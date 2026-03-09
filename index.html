@@ -1,0 +1,90 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>bobo's fridge</title>
+<style>
+body{font-family:Arial,Helvetica,sans-serif;background:#f5f7ff;margin:0;padding:30px}
+.container{max-width:900px;margin:auto;background:white;border:4px solid #222;border-radius:20px;padding:20px;box-shadow:8px 8px 0 #222}
+h1{margin-top:0}
+.food{border:3px solid #222;border-radius:14px;padding:10px;margin:6px;display:inline-block;background:#fff}
+button{border:3px solid #222;border-radius:10px;background:#fff;padding:8px 12px;font-weight:bold;cursor:pointer}
+input{border:3px solid #222;border-radius:10px;padding:8px}
+.section{margin-top:20px}
+</style>
+</head>
+<body>
+<div class="container">
+<h1>🧊 bobo's fridge (网页版)</h1>
+
+<div class="section">
+<input id="foodInput" placeholder="输入食材名称">
+<button onclick="addFood()">添加</button>
+</div>
+
+<div class="section">
+<h3>冰箱里的食材</h3>
+<div id="foods"></div>
+</div>
+
+<div class="section">
+<h3>推荐菜谱</h3>
+<div id="recipes"></div>
+</div>
+
+</div>
+
+<script>
+const STORAGE_KEY="BOBO_FRIDGE_HTML_SIMPLE";
+let foods=[];
+
+function load(){
+ const data=localStorage.getItem(STORAGE_KEY);
+ foods=data?JSON.parse(data):["牛奶","鸡蛋","西兰花"];
+ render();
+}
+
+function save(){
+ localStorage.setItem(STORAGE_KEY,JSON.stringify(foods));
+}
+
+function addFood(){
+ const val=document.getElementById("foodInput").value.trim();
+ if(!val) return;
+ foods.push(val);
+ document.getElementById("foodInput").value="";
+ save();
+ render();
+}
+
+function removeFood(i){
+ foods.splice(i,1);
+ save();
+ render();
+}
+
+function render(){
+ const box=document.getElementById("foods");
+ box.innerHTML="";
+ foods.forEach((f,i)=>{
+  const el=document.createElement("div");
+  el.className="food";
+  el.innerHTML=f+" <button onclick='removeFood("+i+")'>x</button>";
+  box.appendChild(el);
+ });
+
+ const recipes=[];
+ if(foods.includes("鸡蛋") && foods.includes("番茄")) recipes.push("番茄炒蛋");
+ if(foods.includes("牛奶") && foods.includes("香蕉")) recipes.push("香蕉奶昔");
+ if(foods.includes("西兰花") && foods.includes("牛肉")) recipes.push("西兰花炒牛肉");
+ if(recipes.length===0 && foods.length>=2) recipes.push("清炒 "+foods[0]+" + "+foods[1]);
+
+ document.getElementById("recipes").innerHTML=recipes.map(r=>"<div class='food'>"+r+"</div>").join("");
+}
+
+load();
+</script>
+</body>
+</html>
